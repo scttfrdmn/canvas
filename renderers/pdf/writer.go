@@ -373,6 +373,46 @@ func (w *pdfWriter) getFont(font *canvas.Font, vertical bool) pdfRef {
 	return ref
 }
 
+// restoreHeadModified sets the head table's modified date in an SFNT font
+// program to the given 8 bytes and recomputes the head table checksum and the
+// font's checkSumAdjustment. Malformed programs are left unchanged.
+func restoreHeadModified(program, modified []byte) {
+	be := func(b []byte) uint32 { return uint32(b[0])<<24 | uint32(b[1])<<16 | uint32(b[2])<<8 | uint32(b[3]) }
+	put := func(b []byte, v uint32) { b[0], b[1], b[2], b[3] = byte(v>>24), byte(v>>16), byte(v>>8), byte(v) }
+	sum := func(b []byte) uint32 {
+		var s uint32
+		for i := 0; i < len(b); i += 4 {
+			var word [4]byte
+			copy(word[:], b[i:min(i+4, len(b))])
+			s += be(word[:])
+		}
+		return s
+	}
+	if len(program) < 12 || len(modified) != 8 {
+		return
+	}
+	numTables := int(program[4])<<8 | int(program[5])
+	for i := 0; i < numTables; i++ {
+		rec := 12 + 16*i
+		if len(program) < rec+16 {
+			return
+		}
+		if string(program[rec:rec+4]) != "head" {
+			continue
+		}
+		off, length := int(be(program[rec+8:])), int(be(program[rec+12:]))
+		if length < 36 || len(program) < off+length {
+			return
+		}
+		head := program[off : off+length]
+		copy(head[28:36], modified)
+		put(head[8:12], 0) // checkSumAdjustment is zero while checksumming
+		put(program[rec+4:rec+8], sum(head))
+		put(head[8:12], 0xB1B0AFBA-sum(program))
+		return
+	}
+}
+
 // subsetTag returns a deterministic six-uppercase-letter subset tag derived
 // from the embedded font program so that identical programs yield identical tags
 // Some PostScript printers cache embedded fonts by name.
@@ -405,6 +445,12 @@ func (w *pdfWriter) writeFont(ref pdfRef, font *canvas.Font, vertical bool) {
 		}
 	}
 	fontProgram := sfnt.Write()
+	if head, ok := font.SFNT.Tables["head"]; ok && 36 <= len(head) {
+		// SFNT.Write stamps time.Now() into head.modified, so the same
+		// document gave a different font program (and subset tag) each
+		// second. Keep the source font's own date instead.
+		restoreHeadModified(fontProgram, head[28:36])
+	}
 
 	// calculate the character widths for the W array and shorten it
 	f := 1000.0 / float64(font.SFNT.Head.UnitsPerEm)

@@ -6,6 +6,7 @@
 > - tdewolff/canvas#401: LaTeX fonts fall back to another design size for glyphs with an empty outline
 > - deterministic font choice when a requested style is equally close to two loaded styles (made PDFs differ between runs)
 > - `pdf.Options.CreationDate`, for reproducible output (e.g. from `SOURCE_DATE_EPOCH`)
+> - embedded font programs keep the source font's `head.modified` date (tdewolff/font stamps the current time), so subset tags and bytes are stable
 >
 > The older branch `inkcap` stays for inkcap v0.6.0–v0.7.0 builds. Use upstream for anything
 > else. All credit for canvas belongs to its authors (MIT licence).
