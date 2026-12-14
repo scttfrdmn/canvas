@@ -1,3 +1,13 @@
+> **Fork notice (branch `inkcap-2`).** [tdewolff/canvas](https://github.com/tdewolff/canvas)
+> master (`891200a`, which already includes inkcap's fixes #397, #398 and #399), with the
+> module path renamed to `github.com/scttfrdmn/canvas` so [inkcap](https://github.com/scttfrdmn/inkcap)
+> can ship fixes with working `go install`. Carried on top, pending upstream review:
+> - tdewolff/canvas#400: `RichText.WritePath` keeps the part of a path below its baseline
+> - tdewolff/canvas#401: LaTeX fonts fall back to another design size for glyphs with an empty outline
+>
+> The older branch `inkcap` stays for inkcap v0.6.0–v0.7.0 builds. Use upstream for anything
+> else. All credit for canvas belongs to its authors (MIT licence).
+
 ![Canvas](https://raw.githubusercontent.com/tdewolff/canvas/master/resources/title/title.png)
 
 *** **FUNDING REQUIRED** *** **please contact me to support this work**

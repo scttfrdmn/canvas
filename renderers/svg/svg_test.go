@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/tdewolff/canvas"
+	"github.com/scttfrdmn/canvas"
 	"github.com/tdewolff/test"
 )
 
